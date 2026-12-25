@@ -25,14 +25,15 @@
     background: #1E8F63; color: #fff; font-size: 24px; font-weight: 700;
     padding: 20px; border-radius: 14px; margin: 10px 0;
   }
-  .btn.alt { background: #1E3A5F; }
   .qr { display: block; margin: 0 auto 10px; width: 300px; height: 300px; image-rendering: pixelated; }
   .center { text-align: center; }
   code { background: #1F2A33; padding: 3px 7px; border-radius: 6px; font-size: 18px; }
-  ul { padding-left: 26px; }
+  ul, ol { padding-left: 26px; }
   li { margin-bottom: 8px; }
   .muted { color: #9AA6B2; font-size: 18px; }
   h2 { font-size: 26px; margin: 0 0 12px; }
+  .warn { border-color: #C8892E; }
+  .warn h2 { color: #F0B357; }
 </style>
 </head>
 <body>
@@ -42,8 +43,8 @@
 
   <div class="card">
     <h2>Скачать APK</h2>
-    <a class="btn" href="https://github.com/zhigunovsklipasha-art/gearbridge/releases/download/v1.0/Most-1.0.apk" download>Скачать «Мост» 1.0 (Android)</a>
-    <p class="muted center">Версия 1.0 · Android 8.0 и выше · ~4,4 МБ</p>
+    <a class="btn" href="https://github.com/zhigunovsklipasha-art/gearbridge/releases/download/v1.1/Most-1.1.apk" download>Скачать «Мост» 1.1 (Android)</a>
+    <p class="muted center">Версия 1.1 · Android 8.0 и выше · ~4,6 МБ · обновление поверх 1.0</p>
     <div class="center">
       <img class="qr" src="download-qr.png" alt="QR-код на скачивание APK">
       <p class="muted">Наведи камеру телефона на код</p>
@@ -53,12 +54,28 @@
   <div class="card">
     <h2>Что умеет</h2>
     <ul>
-      <li><b>Чат с ИИ</b> — облачный MiniMax (M3 / M3.1-Flash / M4), ответы прямо в приложении.</li>
-      <li><b>Голос с часов</b> — записал голос на часах, отправил в приложение, получил ответ ИИ обратно на часы.</li>
-      <li><b>Голос на телефоне</b> — кнопка «Голосом» в приложении: распознавание речи облаком.</li>
-      <li><b>Синхронизация с часами</b> — время, шаги, пульс, батарея, прошивка; история чата общая для часов и телефона.</li>
-      <li><b>Прямая связь по Bluetooth</b> — поиск Gear S3 и чтение стандартных профилей (батарея, пульс, модель).</li>
+      <li><b>Чат с ИИ</b> — облачный MiniMax (M3 / M3.1-Flash / M4), история в приложении.</li>
+      <li><b>Ответы ИИ приходят прямо на часы</b> — телефон публикует уведомление с ответом,
+          и Gear S3 показывает его текстом. Работает без приложения на часах.</li>
+      <li><b>Голос на телефоне</b> — кнопка «Голосом»: запись микрофоном и распознавание облаком.</li>
+      <li><b>Часы ↔ телефон</b> — время, шаги, пульс и батарея по Bluetooth; уведомления и
+          звонки на часы приходят штатно, синхронизацией времени занимается прошивка часов.</li>
+      <li><b>Фоновый сервер</b> — приложение держит HTTP-сервер, к нему ходят часы по Wi-Fi
+          даже при погашенном экране телефона.</li>
     </ul>
+  </div>
+
+  <div class="card warn">
+    <h2>Чего пока нет</h2>
+    <ul>
+      <li><b>Приложения на самих часах</b> — поставить .wgt на Gear S3 не вышло: Samsung
+          выдаёт сертификаты только ветки VD, а часы этому корню не доверяют; магазин
+          Galaxy Store новые Tizen-приложения больше не принимает.</li>
+      <li><b>Голос с микрофона часов</b> — по той же причине приложения на часах нет,
+          а аудиопоток часов сторонним приложениям недоступен.</li>
+    </ul>
+    <p class="muted">Всё остальное — время, уведомления, звонки, датчики — часы делают
+    штатно, без «Моста».</p>
   </div>
 
   <div class="card">
@@ -67,8 +84,10 @@
       <li>Установить APK на телефон (TECNO), открыть приложение «Мост».</li>
       <li>Вкладка <b>Настройки</b> → вставить ключ MiniMax API (platform.minimax.io → Account → API Keys) → «Проверить ключ» → «Сохранить».</li>
       <li>Там же показан <b>Адрес для часов</b> вида <code>http://192.168.2.55:8099</code>.</li>
-      <li>На часах: <b>Settings → Gear info → Debugging</b> (вкл.) и <b>Connections → Wi-Fi</b> (та же сеть, что и у телефона).</li>
-      <li>В приложении на часах указать этот адрес — и синхронизация пойдёт.</li>
+      <li><b>Чтобы ответы доходили до часов:</b> на часах Gear Gear → Уведомления → найти
+          «Мост» и включить; на телефоне Galaxy Wearable → Уведомления → «Мост» → все.</li>
+      <li>На часах: <b>Settings → Gear info → Debugging</b> (вкл.) и
+          <b>Connections → Wi-Fi</b> (та же сеть, что и у телефона).</li>
     </ol>
   </div>
 
@@ -81,7 +100,7 @@
     </ul>
   </div>
 
-  <p class="muted center">Мост 1.0 · исходники приложения для часов и телефона — в репозитории</p>
+  <p class="muted center">Мост 1.1 · исходники приложения для телефона — в репозитории</p>
 </div>
 </body>
 </html>
