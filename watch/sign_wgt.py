@@ -33,6 +33,15 @@ DIST_P12 = os.path.join(CERTGEN, "distributor", "tizen-distributor-signer.p12")
 CA_PASSWORD = b"tizencertificatefordevelopercaroqkfwk"
 DIST_PASSWORD = b"tizenpkcs12passfordsigner"
 
+# Дистрибьюторские цепочки из SDK: modern (Tizen Studio, до 2032) и legacy (тестовая).
+DIST_CHAINS = {
+    "public": os.path.join(CERTGEN, "distributor", "sdk-public", "tizen-distributor-signer-new.p12"),
+    "partner": os.path.join(CERTGEN, "distributor", "sdk-partner", "tizen-distributor-signer-new.p12"),
+    "platform": os.path.join(CERTGEN, "distributor", "sdk-platform", "tizen-distributor-signer-new.p12"),
+    "legacy": os.path.join(CERTGEN, "distributor", "tizen-distributor-signer.p12"),
+}
+DIST_DEFAULT = "public"
+
 AUTHOR_P12 = os.path.join(BASE, "author.p12")
 AUTHOR_P12_PASSWORD = b"gearsync2026"
 
@@ -160,11 +169,12 @@ def collect(app_dir):
     return files
 
 
-def build(app_dir, out_wgt):
+def build(app_dir, out_wgt, chain=DIST_DEFAULT):
     akey, acert = ensure_author_keystore()
     ca_cert = cx509.load_pem_x509_certificate(open(CA_CERT, "rb").read())
+    dist_p12 = DIST_CHAINS.get(chain, DIST_CHAINS[DIST_DEFAULT])
     dkey, dcert, dchain = pkcs12.load_key_and_certificates(
-        open(DIST_P12, "rb").read(), DIST_PASSWORD)
+        open(dist_p12, "rb").read(), DIST_PASSWORD)
 
     files = collect(app_dir)
     if "config.xml" not in files:
@@ -184,6 +194,7 @@ def build(app_dir, out_wgt):
         z.writestr("signature1.xml", dsig)
 
     print("Подписан пакет: %s (%d байт)" % (out_wgt, os.path.getsize(out_wgt)))
+    print("Дистрибьюторская цепочка: %s (%s)" % (chain, dcert.subject.rfc4514_string()))
     print("Файлов в пакете: %d + 2 подписи" % len(ordered))
     for p in ordered:
         print("   ", p)
@@ -191,5 +202,5 @@ def build(app_dir, out_wgt):
 
 if __name__ == "__main__":
     if len(sys.argv) < 3:
-        raise SystemExit("Использование: python sign_wgt.py <папка приложения> <out.wgt>")
-    build(sys.argv[1], sys.argv[2])
+        raise SystemExit("Использование: python sign_wgt.py <папка приложения> <out.wgt> [public|partner|platform|legacy]")
+    build(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else DIST_DEFAULT)
